@@ -1,0 +1,19 @@
+## Interface: 16001
+## Title: |cff1784d1ElvUI|r Pretty Wide Quest Log Skin
+## Notes: An ElvUI skin for Pretty Wide Quest Log's window: ElvUI's backdrop, buttons, search box, scroll bars and drop-down on it and its quest map. Eltruism's or WindTools' shadows round it.
+## Author: Langmans
+## Version: @project-version@
+## RequiredDeps: ElvUI
+## OptionalDeps: Pretty-Wide-Quest-Log, ElvUI_EltreumUI, ElvUI_WindTools, WoWUnit
+## X-License: MIT
+## IconTexture: Interface\QuestFrame\UI-QuestLog-BookIcon
+
+Locales\enUS.lua
+Core.lua
+Shadow.lua
+Skin.lua
+Options.lua
+
+#@debug@
+InGame\Tests.lua
+#@end-debug@
