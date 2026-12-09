@@ -1,6 +1,6 @@
 ## Interface: 16001
 ## Title: |cff1784d1ElvUI|r Pretty Wide Quest Log Skin
-## Notes: An ElvUI skin for Pretty Wide Quest Log's window: ElvUI's backdrop, buttons, search box, scroll bars and drop-down on it and its quest map. Eltruism's or WindTools' shadows round it.
+## Notes: Finishes Pretty Wide Quest Log's own ElvUI skin: ElvUI's backdrop on its quest map's panel and Zone Info, ElvUI's scroll bar there, and Eltruism's or WindTools' shadows round the window and the map.
 ## Author: Langmans
 ## Version: @project-version@
 ## RequiredDeps: ElvUI

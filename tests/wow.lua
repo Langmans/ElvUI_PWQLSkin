@@ -1,14 +1,16 @@
--- A simulated client for the plugin. ElvUI: E with its media and profile, SetTemplate,
--- CreateBackdrop and CreateShadow as Toolkit.lua has them, the Skins module's handlers and addon
+-- A simulated client for the plugin. ElvUI: E with its media, profile and private settings,
+-- SetTemplate and CreateShadow as Toolkit.lua has them, the Skins module's handlers and addon
 -- callbacks, LibElvUIPlugin, AceLocale and LibAceConfigHelper. Eltruism and WindTools: their shadow
--- settings and makers. Pretty Wide Quest Log: its Forever window as its Forever-Quest-Log.lua,
--- Forever-Quest-List.lua, Forever-Quest-Details.lua, Quest-Map.lua, Questie-Map.lua and
--- Zone-Info.lua build it, each frame with the template's parts the plugin looks at.
+-- settings and makers. Pretty Wide Quest Log 2026.12.08.A: its Forever window as
+-- Forever-Quest-Log.lua builds it and Quest-Log-Skins.lua skins it under ElvUI, and its map panel as
+-- Quest-Map.lua, Zone-Info.lua and Routes-Arrow-Menu-Panel.lua's plate build it.
 -- NewClient() resets the globals, loads the .toc's files, then logs in.
 
 ---@class TestClientOptions
 ---@field name string? the folder name the plugin is loaded under, default ElvUI_PWQLSkin
 ---@field pwql boolean? default true: Pretty Wide Quest Log is loaded before the plugin
+---@field mapLater boolean? Pretty Wide Quest Log builds its map panel only when client.pwql.BuildMap runs
+---@field questSkin boolean? ElvUI's Blizzard quest skin, default on
 ---@field noOptions boolean? ElvUI_Options not loaded
 ---@field db table? the plugin's settings in the profile, over its defaults
 ---@field eltruism boolean? Eltruism (ElvUI_EltreumUI) is loaded, with its shadows on (true) or off
@@ -25,21 +27,9 @@ local function copy(t)
     return c
 end
 
--- BackdropTemplate's pieces (Backdrop.lua): eight on the border layer, the centre on the background.
-BACKDROP_PIECES = {
-    "TopLeftCorner",
-    "TopRightCorner",
-    "BottomLeftCorner",
-    "BottomRightCorner",
-    "TopEdge",
-    "BottomEdge",
-    "LeftEdge",
-    "RightEdge",
-    "Center",
-}
-
--- The border Pretty Wide Quest Log gives its map and Zone Info (Quest-Map.lua).
-DIALOG_BORDER = "Interface\\DialogFrame\\UI-DialogBox-Border"
+-- The art of the Quest Arrow menu's plate, as Routes-Arrow-Menu-Panel.lua names it. The client gives
+-- a loose file's path back with forward slashes.
+PLATE_TEXTURE = "Interface\\AddOns\\Pretty-Wide-Quest-Log\\Includes\\Images\\Route-Menu"
 
 ---@param opts TestClientOptions?
 function NewClient(opts)
@@ -66,32 +56,21 @@ function NewClient(opts)
         end
     end
 
-    ---A texture as the client keeps one: its layer, art, alpha and whether it shows.
-    ---@param layer string?
+    ---A texture as the client keeps one: its art and whether it shows.
     ---@return table
-    local function Texture(layer)
-        local t = { layer = layer or "ARTWORK", alpha = 1, shown = true }
+    local function Texture()
+        local t = { shown = true }
         function t:IsObjectType(kind)
             return kind == "Texture"
         end
         function t:SetTexture(file)
             self.file = file
         end
-        function t:SetVertexColor(r, g, b, a)
-            self.vertex = { r, g, b, a or 1 }
-        end
-        function t:SetAlpha(a)
-            self.alpha = a
-        end
-        function t:Show()
-            self.shown = true
-        end
-        function t:Hide()
-            self.shown = false
+        function t:GetTextureFilePath()
+            return self.file and self.file:gsub("\\", "/")
         end
         return t
     end
-    client.Texture = Texture
 
     ---A frame as the client makes one, with the backdrop API on every frame (ElvUI's SetTemplate
     ---adds BackdropTemplate where it is missing), ElvUI's toolkit, and the scripts a test can fire.
@@ -100,21 +79,22 @@ function NewClient(opts)
     ---@param frameName string? a global name, as CreateFrame's
     ---@return table
     local function Frame(kind, parent, frameName)
-        local f = {
-            kind = kind or "Frame",
-            children = {},
-            regions = {},
-            points = {},
-            scripts = {},
-            shown = true,
-            parent = parent,
-            name = frameName,
-        }
+        local f = { kind = kind or "Frame", children = {}, regions = {}, scripts = {}, shown = true, alpha = 1 }
         if frameName then _G[frameName] = f end
-        f.level = parent and parent.level + 1 or 1
-        if parent then parent.children[#parent.children + 1] = f end
         function f:IsObjectType(objectType)
-            return self.kind == objectType or (objectType == "Button" and self.kind == "DropdownButton")
+            return self.kind == objectType
+        end
+        function f:SetParent(newParent)
+            if self.parent then
+                for i, child in ipairs(self.parent.children) do
+                    if child == self then table.remove(self.parent.children, i) end
+                end
+            end
+            self.parent = newParent
+            if newParent then newParent.children[#newParent.children + 1] = self end
+        end
+        function f:GetParent()
+            return self.parent
         end
         function f:GetChildren()
             return unpack(self.children)
@@ -125,27 +105,22 @@ function NewClient(opts)
         function f:GetRegions()
             return unpack(self.regions)
         end
-        function f:CreateTexture(_, layer)
-            local t = Texture(layer)
+        function f:CreateTexture()
+            local t = Texture()
             self.regions[#self.regions + 1] = t
             return t
         end
-        function f:ClearAllPoints()
-            wipe(self.points)
-        end
-        function f:SetPoint(point, ...)
-            self.points[point] = { ... }
-        end
-        -- ElvUI's Point: SetPoint with its pixel scaling.
-        f.Point = f.SetPoint
-        function f:GetFrameLevel()
-            return self.level
+        function f:SetAlpha(a)
+            self.alpha = a
         end
         function f:Show()
             self.shown = true
         end
         function f:Hide()
             self.shown = false
+        end
+        function f:IsShown()
+            return self.shown
         end
         function f:SetScript(script, fn)
             self.scripts[script] = fn
@@ -160,14 +135,8 @@ function NewClient(opts)
         function f:Fire(script)
             if self.scripts[script] then self.scripts[script](self) end
         end
-        ---BackdropTemplate's SetBackdrop: the info kept as backdropInfo, its pieces textures of the
-        ---frame itself, made the first time and kept by every later SetBackdrop.
         function f:SetBackdrop(info)
             self.backdropInfo = info
-            if not info or self.Center then return end
-            for _, piece in ipairs(BACKDROP_PIECES) do
-                self[piece] = self:CreateTexture(nil, piece == "Center" and "BACKGROUND" or "BORDER")
-            end
         end
         function f:SetBackdropColor(r, g, b, a)
             self.backdropColor = { r, g, b, a or 1 }
@@ -178,24 +147,11 @@ function NewClient(opts)
         function f:SetTemplate(...)
             return client.E:SetTemplate(self, ...)
         end
-        ---Toolkit.lua's CreateBackdrop: a frame under this one, on the template.
-        function f:CreateBackdrop(template)
-            self.backdrop = Frame("Frame", self)
-            self.backdrop:SetTemplate(template)
-        end
-        ---Toolkit.lua's StripTextures: every texture of the frame emptied and hidden.
-        function f:StripTextures()
-            for _, region in ipairs(self.regions) do
-                if region:IsObjectType("Texture") then
-                    region:SetTexture(nil)
-                    region:Hide()
-                end
-            end
-        end
         function f:CreateShadow(size)
             self.shadow = Frame("Frame", self)
             self.shadow.length = size
         end
+        f:SetParent(parent)
         return f
     end
     client.Frame = Frame
@@ -251,7 +207,7 @@ function NewClient(opts)
 
     -- ElvUI: the engine, its profile defaults (P), private defaults (V) and media.
     local E = { Libs = { ACH = ACH } }
-    local P, V = { general = {} }, { general = {} }
+    local P, V = { general = {} }, { general = {}, skins = { blizzard = { enable = true, quest = true } } }
     E.media = {
         backdropcolor = { r = 0.1, g = 0.1, b = 0.1 },
         backdropfadecolor = { r = 0.06, g = 0.06, b = 0.06, a = 0.8 },
@@ -274,29 +230,12 @@ function NewClient(opts)
     end
     function E:UpdateMedia(_) end
 
-    -- Skins.lua: each handler marks the frame with what handled it, its arguments and how often.
+    -- Skins.lua: HandleTrimScrollBar marks the bar with how often it ran.
     local S = {}
-    for _, handler in ipairs({
-        "HandleButton",
-        "HandleCloseButton",
-        "HandleEditBox",
-        "HandleDropDownBox",
-        "HandleTrimScrollBar",
-    }) do
-        S[handler] = function(_, frame, ...)
-            frame.handled, frame.handledArgs = handler, { ... }
-            frame.handledTimes = (frame.handledTimes or 0) + 1
-        end
+    function S:HandleTrimScrollBar(bar)
+        bar.trimmed = (bar.trimmed or 0) + 1
     end
-    ---HandleFrame: the frame's textures stripped, then a backdrop on the template at the offsets.
-    function S:HandleFrame(frame, setBackdrop, template, x1, y1, x2, y2)
-        frame:StripTextures()
-        assert(setBackdrop, "the plugin asks for a backdrop of its own")
-        frame:CreateBackdrop(template or "Transparent")
-        frame.backdrop:Point("TOPLEFT", x1 or 0, y1 or 0)
-        frame.backdrop:Point("BOTTOMRIGHT", x2 or 0, y2 or 0)
-    end
-    ---AddCallbackForAddon: kept, and run once the client loads that addon (client:LoadAddon).
+    ---AddCallbackForAddon: kept, and run once the client loads that addon (client:LoadPWQL).
     function S:AddCallbackForAddon(addon, key, fn)
         client.callbacks[addon] = { key = key, fn = fn }
     end
@@ -321,33 +260,12 @@ function NewClient(opts)
     end
     ElvUI = { E, {}, V, P, {} }
 
-    ---A button on UIPanelButtonTemplate: its three art pieces under their keys.
-    ---@param parent table
-    ---@return table
-    local function PanelButton(parent)
-        local button = Frame("Button", parent)
-        button.Left, button.Middle, button.Right =
-            button:CreateTexture(nil, "BACKGROUND"),
-            button:CreateTexture(nil, "BACKGROUND"),
-            button:CreateTexture(nil, "BACKGROUND")
-        return button
-    end
-
-    ---UIPanelCloseButtonNoScripts: a button with UIPanelCloseButtonNarrationMixin.
-    ---@param parent table
-    ---@return table
-    local function CloseButton(parent)
-        local button = Frame("Button", parent)
-        function button:NarrationGetName() end
-        return button
-    end
-
-    ---MinimalScrollBar: an EventFrame with its arrows, track and thumb.
+    ---MinimalScrollBar: an EventFrame with its track and thumb.
     ---@param parent table
     ---@return table
     local function ScrollBar(parent)
         local bar = Frame("EventFrame", parent)
-        bar.Back, bar.Forward, bar.Track = Frame("Button", bar), Frame("Button", bar), Frame("Frame", bar)
+        bar.Track = Frame("Frame", bar)
         local thumb = Frame("Button", bar.Track)
         function bar:GetThumb()
             return thumb
@@ -355,85 +273,50 @@ function NewClient(opts)
         return bar
     end
 
-    ---A DropdownButton on WowStyle2DropdownTemplate: DropdownButtonMixin's SetupMenu.
-    ---@param parent table
-    ---@return table
-    local function Dropdown(parent)
-        local dropdown = Frame("DropdownButton", parent)
-        function dropdown:SetupMenu() end
-        return dropdown
-    end
-
-    -- The templates CreateFrame knows, as the in-game tests make them.
-    local templates = {
-        UIPanelButtonTemplate = PanelButton,
-        UIPanelCloseButtonNoScripts = CloseButton,
-        MinimalScrollBar = ScrollBar,
-        WowStyle2DropdownTemplate = Dropdown,
-    }
-    function CreateFrame(kind, _, parent, template)
-        return templates[template] and templates[template](parent) or Frame(kind, parent)
-    end
-    C_AddOns = {
-        IsAddOnLoaded = function(addon)
-            return addon == "Pretty-Wide-Quest-Log" and _G.PrettyWideQuestLogFrame ~= nil
-        end,
-    }
-
-    ---A frame on BackdropTemplate with Pretty Wide Quest Log's dialog border.
-    ---@param parent table
-    ---@return table
-    local function DialogPanel(parent)
-        local panel = Frame("Frame", parent)
-        panel:SetBackdrop({ bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background-Dark", edgeFile = DIALOG_BORDER })
-        return panel
-    end
-
     ---Builds Pretty Wide Quest Log's window, as the game does when it loads, and runs ElvUI's
     ---callbacks for it. The parts the tests look at are kept on client.pwql.
     function client:LoadPWQL()
         local window = Frame("Frame", UIParent, "PrettyWideQuestLogFrame")
         window:Hide()
-        local parts = { window = window, art = {} }
-        parts.bookIcon = window:CreateTexture(nil, "BACKGROUND")
-        for i = 1, 4 do
-            parts.art[i] = window:CreateTexture(nil, "ARTWORK")
-        end
-        parts.close = CloseButton(window)
-        parts.buttons = {}
-        for i = 1, 4 do -- Track, Abandon, Exit, Share
-            parts.buttons[i] = PanelButton(window)
-        end
-        parts.grip = Frame("Button", window)
-        parts.search = Frame("EditBox", window)
-        local listBox = Frame("Frame", window)
-        parts.row = Frame("Button", Frame("Frame", listBox))
-        parts.listBar = ScrollBar(window)
-        for i = 5, 6 do -- Expand All, Track All
-            parts.buttons[i] = PanelButton(window)
-        end
-        local detailScroll = Frame("ScrollFrame", Frame("Frame", window))
-        parts.detailBar = ScrollBar(detailScroll)
-
-        -- The quest map, docked: its holder, canvas (with a pin on it), close button, Show Map.
-        local holder = DialogPanel(window)
-        parts.holder = holder
-        local canvas = Frame("Frame", holder, "PrettyWideQuestLogMapFrame")
+        local parts = { window = window }
+        local canvas = Frame("Frame", UIParent, "PrettyWideQuestLogMapFrame")
         canvas.ScrollContainer = Frame("ScrollFrame", canvas)
-        parts.pin = PanelButton(canvas)
-        parts.buttons[7] = PanelButton(window)
-        parts.mapClose = CloseButton(holder)
-        parts.dropdown = Dropdown(holder)
-        parts.dropdown.width = 150
-        function parts.dropdown:GetWidth()
-            return self.width
+        parts.canvas = canvas
+        parts.listBar = ScrollBar(Frame("Frame", window))
+        -- Quest-Log-Skins.lua: under ElvUI's quest skin, ElvUI's portrait frame handler the first
+        -- time the window opens, its Transparent template on the window itself, made opaque.
+        window:HookScript("OnShow", function(self)
+            local blizzard = E.private.skins.blizzard
+            if not (blizzard.enable and blizzard.quest) or self.pwqlSkinned then return end
+            self.pwqlSkinned = true
+            self.customBackdropAlpha = 1
+            self:SetTemplate("Transparent")
+        end)
+
+        ---Quest-Map.lua and Zone-Info.lua, run with the add-on's other parts: the panel, its map
+        ---under the header, Zone Info with its scroll bar and Ask button, and the plate its first show adds.
+        function parts.BuildMap()
+            local panel = Frame("Frame", window)
+            parts.panel = panel
+            panel:HookScript("OnShow", function(self)
+                if parts.plate then return end
+                local plate = Frame("Frame", self)
+                plate.alpha = 0.8
+                for _ = 1, 9 do
+                    plate:CreateTexture():SetTexture(PLATE_TEXTURE)
+                end
+                parts.plate = plate
+            end)
+            Frame("Frame", panel) -- The header
+            local holder = Frame("Frame", panel)
+            canvas:SetParent(holder)
+            parts.pin = ScrollBar(canvas)
+            local box = Frame("Frame", panel)
+            local scroll = Frame("ScrollFrame", box)
+            parts.zoneBar = ScrollBar(box)
+            parts.ask = Frame("Button", Frame("Frame", scroll))
         end
-        -- Zone Info under it, with its two scrolled columns and its Ask button.
-        local box = DialogPanel(holder)
-        parts.zoneInfo = box
-        local content = Frame("Frame", box)
-        parts.zoneBars = { ScrollBar(Frame("Frame", content)), ScrollBar(Frame("Frame", content)) }
-        parts.ask = PanelButton(content)
+        if not opts.mapLater then parts.BuildMap() end
 
         self.pwql = parts
         local callback = self.callbacks["Pretty-Wide-Quest-Log"]
@@ -448,6 +331,7 @@ function NewClient(opts)
     end
     E.db = copy(P)
     E.private = copy(V)
+    E.private.skins.blizzard.quest = opts.questSkin ~= false
     for k, v in pairs(opts.db or {}) do
         E.db[name][k] = v
     end
@@ -477,18 +361,28 @@ function NewClient(opts)
             end,
         }
     end
-    _G.PrettyWideQuestLogFrame = nil
+    _G.PrettyWideQuestLogFrame, _G.PrettyWideQuestLogMapFrame = nil, nil
+    C_AddOns = {
+        IsAddOnLoaded = function(addon)
+            return addon == "Pretty-Wide-Quest-Log" and _G.PrettyWideQuestLogFrame ~= nil
+        end,
+    }
+    function CreateFrame(kind, _, parent)
+        if kind == "EventFrame" then return ScrollBar(parent) end
+        return Frame(kind, parent)
+    end
     if opts.pwql ~= false then client:LoadPWQL() end
     for _, module in pairs(client.modules) do
         module:Initialize()
     end
 
-    ---Opens Pretty Wide Quest Log's window.
+    ---Opens Pretty Wide Quest Log's window: its OnShow, then its map panel's.
     function client:Open()
-        local window = self.pwql.window
-        window:Show()
-        window:Fire("OnShow")
-        return self.pwql
+        local parts = self.pwql
+        parts.window:Show()
+        parts.window:Fire("OnShow")
+        if parts.panel then parts.panel:Fire("OnShow") end
+        return parts
     end
     ---Loads ElvUI_Options: LibElvUIPlugin runs the plugin's callback.
     function client:LoadOptions()

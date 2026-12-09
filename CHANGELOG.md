@@ -2,10 +2,10 @@
 
 ## Unreleased
 
-- ElvUI's look on Pretty Wide Quest Log's window: its backdrop on the art's border, opaque by
-  default; its buttons, close buttons, search box, scroll bars and the map's zone drop-down
-  through ElvUI's skins.
-- The quest map and Zone Info on ElvUI's backdrop.
-- Eltruism's or WindTools' shadow round the window, the map and Zone Info when that addon's
-  shadows are on.
+- Finishes Pretty Wide Quest Log's own ElvUI skin (2026.12.08.A and later): ElvUI's backdrop on
+  its quest map's panel instead of the Quest Arrow menu's plate, opaque by default, and ElvUI's
+  scroll bar in Zone Info.
+- Eltruism's or WindTools' shadow round the window and the map's panel when that addon's shadows
+  are on.
+- Nothing while ElvUI's quest skin is off: Pretty Wide Quest Log keeps its own look.
 - Options under `/ec` > Pretty Wide Quest Log Skin.

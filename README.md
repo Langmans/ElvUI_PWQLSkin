@@ -1,20 +1,19 @@
 # ElvUI Pretty Wide Quest Log Skin
 
-An ElvUI plugin that gives **Pretty Wide Quest Log**'s window ElvUI's look, for WoW: Forever.
+An ElvUI plugin that finishes **Pretty Wide Quest Log**'s own ElvUI skin, for WoW: Forever.
 
-- **The window**: the classic quest log art and book icon are gone; ElvUI's backdrop sits on the
-  art's border instead. Opaque by default, so a quest tracker behind the window does not show
-  through the quest text.
-- **Its parts** through ElvUI's own skins: the buttons (Track, Abandon, Share, Exit, Expand All,
-  Track All, Show Map, Zone Info's Ask), the close buttons, the search box, the scroll bars of the
-  list, the details and Zone Info, and the map's zone drop-down.
-- **The quest map and Zone Info** on ElvUI's backdrop instead of the dialog border.
-- **Shadows**: with Eltruism or WindTools loaded and that addon's own shadows on, the window, the
-  map and Zone Info get its shadow.
+Pretty Wide Quest Log skins its quest log window with ElvUI itself while ElvUI's Blizzard quest
+skin is on: the window, its buttons, search box, the list's and the details' scroll bars and the
+close buttons. This plugin adds what it leaves:
 
-Pretty Wide Quest Log, Eltruism and WindTools are optional; without Pretty Wide Quest Log the
-plugin does nothing. On Classic Era and TBC, Pretty Wide Quest Log skins itself under ElvUI; this
-plugin is for Forever, where it has its own window.
+- **The quest map's panel** (the map with Zone Info under it): ElvUI's backdrop instead of the
+  Quest Arrow menu's plate. Opaque by default, as Pretty Wide Quest Log makes its window.
+- **Zone Info's scroll bar**: ElvUI's.
+- **Shadows**: with Eltruism or WindTools loaded and that addon's own shadows on, the window and
+  the map's panel get its shadow.
+
+With ElvUI's quest skin off, Pretty Wide Quest Log has a look of its own and the plugin leaves it
+alone. Eltruism and WindTools are optional; without Pretty Wide Quest Log the plugin does nothing.
 
 ## Use
 
@@ -23,30 +22,24 @@ Wide Quest Log Skin**: opaque or see-through, and the shadows.
 
 ## How it works
 
-Pretty Wide Quest Log has no skin API and keeps its frames to itself; only the window has a
-global name, `PrettyWideQuestLogFrame`. ElvUI's Skins calls the plugin once the addon is loaded:
-the window gets `S:HandleFrame` with its backdrop inset to the art's border. Each time the window
-opens, the plugin looks at the window's children (and those of the map and Zone Info) and paints
-each part it has not painted yet, by the template it was made on:
+Pretty Wide Quest Log keeps its frames to itself; only the window (`PrettyWideQuestLogFrame`) and
+the map canvas (`PrettyWideQuestLogMapFrame`) have global names. ElvUI's Skins calls the plugin
+once the addon is loaded, and the plugin hooks the window's OnShow, after the addon's own (which
+skins the window). The first time the window opens with the map built:
 
-| Part | Known by | ElvUI |
-| --- | --- | --- |
-| edit box | `EditBox` | `HandleEditBox` |
-| drop-down | `SetupMenu` (DropdownButtonMixin) | `HandleDropDownBox` |
-| scroll bar | `Track` and `GetThumb` (MinimalScrollBar) | `HandleTrimScrollBar` |
-| close button | `NarrationGetName` (UIPanelCloseButtonNoScripts) | `HandleCloseButton` |
-| button | `Left`, `Middle`, `Right` (UIPanelButtonTemplate) | `HandleButton` |
-| panel | the dialog border as its backdrop | `SetTemplate("Transparent")` |
+- the map panel is the canvas's holder's parent; it gets ElvUI's `Transparent` template;
+- under it, the plate (the frame whose first texture is the addon's `Route-Menu` art) is hidden,
+  also when the panel's first show adds it, and every `MinimalScrollBar` (its `Track` and
+  `GetThumb`) gets `HandleTrimScrollBar`. The canvas is skipped: the pins on it are the map's.
 
-The map's canvas is skipped: the pins on it are the map's. Anything not recognised is left alone.
-Backdrops are painted again after `E:UpdateMedia` and after an option changes.
+The panel and the shadows are painted again after `E:UpdateMedia` and after an option changes.
 
 ## Development
 
 `lua tests/check.lua` runs StyLua, WoW Lua LS, the busted specs and the coverage check (100%).
 `tests/setup-lua.ps1` sets up Lua 5.1 and the test rocks in `.lua\`. `InGame/Tests.lua` holds
 WoWUnit tests that check, in the game, what the specs' test client assumes about ElvUI, the
-templates and Pretty Wide Quest Log; it is only in development builds.
+client and Pretty Wide Quest Log; it is only in development builds.
 
 ## License
 

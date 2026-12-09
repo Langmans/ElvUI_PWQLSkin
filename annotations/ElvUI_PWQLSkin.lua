@@ -1,8 +1,8 @@
 ---@meta
 -- Editor-only types: the parts of ElvUI, Eltruism, WindTools and Pretty Wide Quest Log the plugin
 -- touches, as their own code defines them (ElvUI's Toolkit.lua and Skins.lua; Pretty Wide Quest
--- Log's Forever-Quest-Log.lua and Quest-Map.lua), and the plugin's own tables. Not in the .toc,
--- not in releases.
+-- Log's Forever-Quest-Log.lua, Quest-Map.lua and Quest-Log-Skins.lua), and the plugin's own tables.
+-- Not in the .toc, not in releases.
 
 ---ElvUI's global: { E, L, V, P, G }; the plugin uses the engine and the profile defaults.
 ---@class ElvUIGlobal
@@ -35,17 +35,17 @@ ElvUI = nil
 ---@field GetModule fun(self: ElvUIEngine, name: string): any
 ---@field UpdateMedia fun(self: ElvUIEngine, mediaType: string?)
 
+---ElvUI's Blizzard skin settings (E.private.skins.blizzard): the switch for them all and the quest one.
+---@class ElvUIBlizzardSkinSettings
+---@field enable boolean
+---@field quest boolean
+
 ---@class ElvUIPWQLSkinModule
 ---@field GetName fun(self: ElvUIPWQLSkinModule): string
 ---@field SecureHook fun(self: ElvUIPWQLSkinModule, object: table, method: string, handler: string)
 
 ---ElvUI's Skins module (Skins.lua): what the plugin uses of it.
 ---@class ElvUISkins
----@field HandleFrame fun(self: ElvUISkins, frame: Frame, setBackdrop: boolean?, template: string?, x1: number?, y1: number?, x2: number?, y2: number?)
----@field HandleButton fun(self: ElvUISkins, button: Frame, strip: boolean?)
----@field HandleCloseButton fun(self: ElvUISkins, button: Frame)
----@field HandleEditBox fun(self: ElvUISkins, editBox: Frame)
----@field HandleDropDownBox fun(self: ElvUISkins, dropdown: Frame, width: number?)
 ---@field HandleTrimScrollBar fun(self: ElvUISkins, scrollBar: Frame)
 ---@field AddCallbackForAddon fun(self: ElvUISkins, addon: string, key: string, callback: fun())
 
@@ -62,24 +62,19 @@ ElvUI = nil
 ---@class Frame
 ---@field SetTemplate fun(self: Frame, template: string?)
 ---@field CreateShadow fun(self: Frame, size: number?)
----@field backdrop? Frame the backdrop ElvUI's CreateBackdrop made under the frame
 ---@field shadow? Frame the shadow CreateShadow made
 ---@field customBackdropAlpha? number the alpha SetTemplate gives the backdrop over the template's
----@field template? string the template SetTemplate put the frame on
----@field backdropInfo? {edgeFile: string?} BackdropTemplateMixin's backdrop
----@field SetBackdrop fun(self: Frame, info: table?) BackdropTemplateMixin's, which SetTemplate mixes in
----@field SetupMenu? function DropdownButtonMixin's: only a drop-down has it
 ---@field GetThumb? fun(self: Frame): Frame ScrollBarMixin's: MinimalScrollBar has it
 ---@field Track? Frame MinimalScrollBar's track
----@field NarrationGetName? function UIPanelCloseButtonNarrationMixin's: a close button has it
----@field Left? Texture UIPanelButtonTemplate's left piece
----@field Middle? Texture
----@field Right? Texture
 ---@field ScrollContainer? Frame MapCanvasMixin's: the quest map's canvas has it
 
 ---Pretty Wide Quest Log's window on Forever (Forever-Quest-Log.lua).
 ---@type Frame
 PrettyWideQuestLogFrame = nil
+
+---Pretty Wide Quest Log's map canvas (Quest-Map.xml), in a holder on the map panel (Quest-Map.lua).
+---@type Frame?
+PrettyWideQuestLogMapFrame = nil
 
 ---Eltruism's addon object: ShadowColor colours a shadow CreateShadow made.
 ---@class EltruismAddon
@@ -122,9 +117,8 @@ WindTools = nil
 
 ---Skin.lua.
 ---@class ElvUIPWQLSkinSkin
----@field kinds {button: string, close: string, editBox: string, dropdown: string, scrollBar: string, panel: string}
----@field INSET {left: number, top: number, right: number, bottom: number}
----@field Kind fun(frame: Frame): string?
+---@field QuestSkinOn fun(): boolean
+---@field IsPlate fun(frame: Frame): boolean
 ---@field Register fun()
 ---@field Refresh fun()
 

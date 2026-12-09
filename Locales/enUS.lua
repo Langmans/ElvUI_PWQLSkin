@@ -3,10 +3,10 @@ local L = LibStub("AceLocale-3.0"):NewLocale((...), "enUS", true)
 -- One line per string: a line StyLua splits after the "=" counts as missed in CI's coverage.
 -- stylua: ignore start
 L.TITLE = "Pretty Wide Quest Log Skin"
-L.DESC = "ElvUI's look for Pretty Wide Quest Log's window: its backdrop, buttons, search box, scroll bars and drop-down, on the window and on its quest map."
+L.DESC = "Pretty Wide Quest Log skins its window with ElvUI itself while ElvUI's quest skin is on. This adds what it leaves: ElvUI's backdrop on the quest map's panel and Zone Info, ElvUI's scroll bar in Zone Info, and the shadows of Eltruism or WindTools."
 
 L.shadow_TITLE = "Shadows"
-L.shadow_DESC = "Eltruism's or WindTools' shadow round the window, the quest map and Zone Info, while that addon's own shadows are on."
+L.shadow_DESC = "Eltruism's or WindTools' shadow round the window and the quest map's panel, while that addon's own shadows are on."
 L.opaque_TITLE = "Opaque"
-L.opaque_DESC = "The window, the quest map and Zone Info without ElvUI's see-through backdrop, so a quest tracker behind them does not show through the quest text."
+L.opaque_DESC = "The quest map's panel without ElvUI's see-through backdrop, as Pretty Wide Quest Log makes its window, so what is behind it does not show through Zone Info."
 -- stylua: ignore end
