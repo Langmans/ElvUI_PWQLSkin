@@ -24,9 +24,35 @@ local function noShadow()
     return not ns.Shadow.AddonLoaded()
 end
 
----Adds the page; LibElvUIPlugin calls it once ElvUI_Options is loaded.
+---Pretty Wide Quest Log skins itself with ElvUI exactly while ElvUI's quest skin is on.
+---@return boolean
+local function getQuestSkin()
+    return ns.Skin.QuestSkinOn()
+end
+
+---Turns ElvUI's quest skin on (with its Blizzard skins, which it needs) or off. ElvUI reads it as it
+---loads, so it asks for a reload once its options close.
+---@param _ table info
+---@param value boolean
+local function setQuestSkin(_, value)
+    local blizzard = E.private.skins.blizzard ---@type ElvUIBlizzardSkinSettings
+    if value then blizzard.enable = true end
+    blizzard.quest = value
+    E.ShowPopup = true
+end
+
+---The switch is there only with Pretty Wide Quest Log loaded.
+---@return boolean
+local function noPWQL()
+    return not C_AddOns.IsAddOnLoaded(ns.PWQL)
+end
+
+---Adds the page, and the switch on ElvUI's Skins page; LibElvUIPlugin calls it once ElvUI_Options
+---is loaded.
 function ns.InsertOptions()
     local ACH = E.Libs.ACH
+    E.Options.args.skins.args[NAME] =
+        ACH:Toggle(L.questSkin_TITLE, L.questSkin_DESC, 5, nil, nil, nil, getQuestSkin, setQuestSkin, nil, noPWQL)
     local page = ACH:Group(L.TITLE, nil, 50, nil, get, set)
     page.args.desc = ACH:Description(L.DESC, 1)
     page.args.opaque = ACH:Toggle(L.opaque_TITLE, L.opaque_DESC, 2, nil, nil, "full")

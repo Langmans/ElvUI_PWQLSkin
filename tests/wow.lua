@@ -164,7 +164,7 @@ function NewClient(opts)
     function ACH:Group(groupName, desc, order, childGroups, get, set)
         return { type = "group", name = groupName, desc = desc, order = order, get = get, set = set, args = {} }
     end
-    function ACH:Toggle(toggleName, desc, order, _, _, width, get, set, disabled)
+    function ACH:Toggle(toggleName, desc, order, _, _, width, get, set, disabled, hidden)
         return {
             type = "toggle",
             name = toggleName,
@@ -174,6 +174,7 @@ function NewClient(opts)
             get = get,
             set = set,
             disabled = disabled,
+            hidden = hidden,
         }
     end
     function ACH:Description(descName, order)
@@ -214,7 +215,8 @@ function NewClient(opts)
         bordercolor = { r = 0, g = 0, b = 0 },
         blankTex = "Interface\\ElvUI\\Blank",
     }
-    E.Options = not opts.noOptions and { args = {} } or nil
+    -- ElvUI_Options: its Skins page among the others.
+    E.Options = not opts.noOptions and { args = { skins = { type = "group", args = {} } } } or nil
     client.E = E
 
     ---Toolkit.lua's SetTemplate: ElvUI's blank backdrop, its colours (the faded one for

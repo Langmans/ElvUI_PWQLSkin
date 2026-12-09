@@ -17,8 +17,11 @@ alone. Eltruism and WindTools are optional; without Pretty Wide Quest Log the pl
 
 ## Use
 
-Nothing to switch on: the skin is there once the plugin is loaded. Options under `/ec` > **Pretty
-Wide Quest Log Skin**: opaque or see-through, and the shadows.
+`/ec` > **Skins** > **Pretty Wide Quest Log** switches the whole look on or off. Pretty Wide Quest
+Log follows ElvUI's quest skin, so this switch is that skin (also under Skins > Blizzard >
+Quest Frames, which skins Blizzard's own quest windows too); ElvUI asks for a reload after a change.
+The plugin's own options under `/ec` > **Pretty Wide Quest Log Skin**: opaque or see-through, and
+the shadows.
 
 ## How it works
 

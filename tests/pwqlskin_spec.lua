@@ -143,6 +143,45 @@ describe("the shadows", function()
     end)
 end)
 
+describe("the switch under ElvUI's Skins", function()
+    ---@param client table
+    ---@return table
+    local function switch(client)
+        client:LoadOptions()
+        return client.E.Options.args.skins.args.ElvUI_PWQLSkin
+    end
+
+    it("is named after Pretty Wide Quest Log and shows whether ElvUI's quest skin is on", function()
+        local option = switch(NewClient())
+        assert.are.equal("Pretty Wide Quest Log", option.name)
+        assert.is_string(option.desc)
+        assert.is_true(option.get())
+        assert.is_false(switch(NewClient({ questSkin = false })).get())
+    end)
+
+    it("turns ElvUI's Blizzard skins and their quest skin on, and asks for a reload", function()
+        local client = NewClient({ questSkin = false })
+        client.E.private.skins.blizzard.enable = false
+        switch(client).set(nil, true)
+        assert.is_true(client.E.private.skins.blizzard.enable)
+        assert.is_true(client.E.private.skins.blizzard.quest)
+        assert.is_true(client.E.ShowPopup)
+    end)
+
+    it("turns only the quest skin off, leaving ElvUI's other Blizzard skins on", function()
+        local client = NewClient()
+        switch(client).set(nil, false)
+        assert.is_true(client.E.private.skins.blizzard.enable)
+        assert.is_false(client.E.private.skins.blizzard.quest)
+        assert.is_true(client.E.ShowPopup)
+    end)
+
+    it("is hidden without Pretty Wide Quest Log", function()
+        assert.is_false(switch(NewClient()).hidden())
+        assert.is_true(switch(NewClient({ pwql = false })).hidden())
+    end)
+end)
+
 describe("the options page", function()
     it("greys out the shadow switch without Eltruism and WindTools", function()
         assert.is_true(NewClient():Option("shadow").disabled())

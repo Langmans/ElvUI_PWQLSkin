@@ -55,7 +55,7 @@ ElvUI = nil
 ---ElvUI's LibAceConfigHelper: the option builders the page uses.
 ---@class LibAceConfigHelper
 ---@field Group fun(self: LibAceConfigHelper, name: string, desc: string?, order: number, childGroups: string?, get: function?, set: function?, disabled: function?): {args: table<string, table>}
----@field Toggle fun(self: LibAceConfigHelper, name: string, desc: string?, order: number, tristate: boolean?, confirm: boolean?, width: (string|number)?, get: function?, set: function?, disabled: function?): table
+---@field Toggle fun(self: LibAceConfigHelper, name: string, desc: string?, order: number, tristate: boolean?, confirm: boolean?, width: (string|number)?, get: function?, set: function?, disabled: function?, hidden: function?): table
 ---@field Description fun(self: LibAceConfigHelper, name: string, order: number): table
 
 ---ElvUI's Toolkit adds these to every frame; the templates the parts are made on bring the rest.
