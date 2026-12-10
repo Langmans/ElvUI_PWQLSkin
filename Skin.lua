@@ -11,11 +11,11 @@ local S = E:GetModule("Skins") ---@type ElvUISkins
 local Skin = {}
 ns.Skin = Skin
 
--- The plate's art (Routes-Arrow-Menu-Panel.lua's PLATE_TEXTURE). The client gives a loose file's
--- path back in a spelling of its own, so a hidden texture of the plugin's own holds the art and a
--- texture is compared with that.
+-- The plate's art (Routes-Arrow-Menu-Panel.lua's PLATE_TEXTURE). For a loose file the client gives
+-- no path back but a negative stand-in file ID, even from GetTextureFilePath, so a hidden texture
+-- of the plugin's own holds the art and a texture is compared with what that one gives back.
 local PLATE_TEXTURE = "Interface\\AddOns\\Pretty-Wide-Quest-Log\\Includes\\Images\\Route-Menu"
-local plateArt ---@type string?
+local plateArt ---@type (string|number)?
 
 -- The window and its map panel, once skinned.
 local skinnedWindow, skinnedPanel ---@type Frame?, Frame?

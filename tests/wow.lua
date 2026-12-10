@@ -27,9 +27,9 @@ local function copy(t)
     return c
 end
 
--- The art of the Quest Arrow menu's plate, as Routes-Arrow-Menu-Panel.lua names it. The test client
--- gives a loose file's path back in a form of its own (forward slashes, the file's extension), so
--- the plugin cannot count on any one spelling.
+-- The art of the Quest Arrow menu's plate, as Routes-Arrow-Menu-Panel.lua names it. For a loose
+-- file the client gives no path back but a negative stand-in file ID, the same each time, also from
+-- GetTextureFilePath (Forever, 2026-12-10: -159237 for this one).
 PLATE_TEXTURE = "Interface\\AddOns\\Pretty-Wide-Quest-Log\\Includes\\Images\\Route-Menu"
 
 ---@param opts TestClientOptions?
@@ -68,7 +68,7 @@ function NewClient(opts)
             self.file = file
         end
         function t:GetTextureFilePath()
-            return self.file and (self.file:gsub("\\", "/") .. ".tga")
+            return self.file and -#self.file
         end
         return t
     end
