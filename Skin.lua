@@ -11,9 +11,11 @@ local S = E:GetModule("Skins") ---@type ElvUISkins
 local Skin = {}
 ns.Skin = Skin
 
--- The plate's art (Routes-Arrow-Menu-Panel.lua's PLATE_TEXTURE), as the client gives a loose
--- file's path back, lower-cased and with forward slashes.
-local PLATE_ART = "/includes/images/route%-menu$"
+-- The plate's art (Routes-Arrow-Menu-Panel.lua's PLATE_TEXTURE). The client gives a loose file's
+-- path back in a spelling of its own, so a hidden texture of the plugin's own holds the art and a
+-- texture is compared with that.
+local PLATE_TEXTURE = "Interface\\AddOns\\Pretty-Wide-Quest-Log\\Includes\\Images\\Route-Menu"
+local plateArt ---@type string?
 
 -- The window and its map panel, once skinned.
 local skinnedWindow, skinnedPanel ---@type Frame?, Frame?
@@ -35,8 +37,12 @@ function Skin.IsPlate(frame)
     local art = frame:GetRegions()
     if not (art and art:IsObjectType("Texture")) then return false end
     ---@cast art Texture
-    local file = art:GetTextureFilePath()
-    return type(file) == "string" and (file:lower():gsub("\\", "/")):find(PLATE_ART) ~= nil
+    if not plateArt then
+        local reference = CreateFrame("Frame"):CreateTexture()
+        reference:SetTexture(PLATE_TEXTURE)
+        plateArt = reference:GetTextureFilePath()
+    end
+    return plateArt ~= nil and art:GetTextureFilePath() == plateArt
 end
 
 ---ElvUI's transparent backdrop, opaque while the setting says so, with Eltruism's or WindTools'
