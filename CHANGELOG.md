@@ -11,3 +11,4 @@
 - A **Pretty Wide Quest Log** switch under `/ec` > Skins that turns ElvUI's quest skin on or
   off, which Pretty Wide Quest Log's own ElvUI skin follows.
 - Options under `/ec` > Pretty Wide Quest Log Skin.
+- With _DebugLog installed, a tab under `/dl` with what the plugin finds and skins.

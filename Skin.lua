@@ -61,11 +61,13 @@ local function skinParts(frame)
     for i = 1, frame:GetNumChildren() do
         local child = select(i, frame:GetChildren()) --[[@as Frame]]
         if Skin.IsPlate(child) then
+            if child:IsShown() then ns.Log("skin", "plate hidden") end
             child:Hide()
         elseif child.GetThumb and child.Track then
             if not trimmed[child] then
                 trimmed[child] = true
                 S:HandleTrimScrollBar(child)
+                ns.Log("skin", "scroll bar")
             end
         elseif not child.ScrollContainer then
             skinParts(child)
@@ -89,15 +91,23 @@ end
 ---too.
 ---@param window Frame
 local function windowShown(window)
-    if not Skin.QuestSkinOn() then return end
+    if not Skin.QuestSkinOn() then
+        ns.Log("skin", "nothing skinned", "ElvUI's quest skin is off")
+        return
+    end
     if not skinnedWindow then
         skinnedWindow = window
+        ns.Log("skin", "window")
         ns.Shadow.Update(window)
     end
     if skinnedPanel then return end
     local panel = findPanel(window)
-    if not panel then return end
+    if not panel then
+        ns.Log("skin", "map panel", "not found")
+        return
+    end
     skinnedPanel = panel
+    ns.Log("skin", "map panel")
     paintBackdrop(panel)
     skinParts(panel)
     panel:HookScript("OnShow", skinParts)

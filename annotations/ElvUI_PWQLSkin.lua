@@ -103,6 +103,13 @@ ElvUI_EltreumUI = nil
 ---@type WindToolsGlobal?
 WindTools = nil
 
+---_DebugLog's global (a window of log tabs); nil when it is not loaded.
+---@class DebugLogApi
+---@field DebugLog fun(tab: string, format: string, ...: string) adds a line to the tab, made on first use
+
+---@type DebugLogApi?
+DLAPI = nil
+
 ---The plugin's settings in the profile (Core.lua's P[NAME]).
 ---@class ElvUIPWQLSkinSettings
 ---@field shadow boolean Eltruism's or WindTools' shadow round the window and the map
@@ -129,5 +136,6 @@ WindTools = nil
 ---@field db fun(): ElvUIPWQLSkinSettings
 ---@field Update fun()
 ---@field InsertOptions fun()
+---@field Log fun(category: string, text: string, problem: string?)
 ---@field Shadow ElvUIPWQLSkinShadow
 ---@field Skin ElvUIPWQLSkinSkin

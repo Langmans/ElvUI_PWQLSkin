@@ -4,12 +4,13 @@
 ## Author: Langmans
 ## Version: @project-version@
 ## RequiredDeps: ElvUI
-## OptionalDeps: Pretty-Wide-Quest-Log, ElvUI_EltreumUI, ElvUI_WindTools, WoWUnit
+## OptionalDeps: Pretty-Wide-Quest-Log, ElvUI_EltreumUI, ElvUI_WindTools, WoWUnit, _DebugLog
 ## X-License: MIT
 ## IconTexture: Interface\QuestFrame\UI-QuestLog-BookIcon
 
 Locales\enUS.lua
 Core.lua
+Debug.lua
 Shadow.lua
 Skin.lua
 Options.lua
