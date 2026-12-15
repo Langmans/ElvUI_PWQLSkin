@@ -2,6 +2,10 @@
 
 An ElvUI plugin that finishes **Pretty Wide Quest Log**'s own ElvUI skin, for WoW: Forever.
 
+> [!NOTE]
+> **Inspiration:** Pretty Wide Quest Log already skins itself with ElvUI, but leaves a few parts
+> out. This plugin finishes them.
+
 Pretty Wide Quest Log skins its quest log window with ElvUI itself while ElvUI's Blizzard quest
 skin is on: the window, its buttons, search box, the list's and the details' scroll bars and the
 close buttons. This plugin adds what it leaves:
