@@ -30,8 +30,10 @@ function Tests:ElvUIHasTheSettingsAndHandlersUsed()
     IsTrue(isFunction(S.HandleTrimScrollBar) and isFunction(S.AddCallbackForAddon))
 end
 
--- Skin.IsPlate reads the plate's art back from its first texture.
+-- Skin.IsPlate reads the plate's art back from its first texture. The art is Pretty Wide Quest
+-- Log's own file: without the add-on a texture on its path gives nothing back.
 function Tests:ThePlateIsKnownByItsArt()
+    if not C_AddOns.IsAddOnLoaded(ns.PWQL) then return end
     local plate = CreateFrame("Frame", nil, UIParent)
     plate:Hide()
     plate:CreateTexture(nil, "BACKGROUND"):SetTexture(PLATE_TEXTURE)
