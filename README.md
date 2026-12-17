@@ -1,5 +1,10 @@
 # ElvUI Pretty Wide Quest Log Skin
 
+> [!WARNING]
+> **Archived, no longer maintained.** The author no longer plays with Pretty Wide Quest Log. The
+> plugin worked with its version 2026.12.08.A; whether the map plate is recognised was never
+> confirmed in game. Pretty Wide Quest Log skins most of its window with ElvUI itself.
+
 An ElvUI plugin that finishes **Pretty Wide Quest Log**'s own ElvUI skin, for WoW: Forever.
 
 > [!NOTE]
