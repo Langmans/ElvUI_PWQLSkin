@@ -14,8 +14,8 @@
 ## Category-koKR: UI 개편
 ## Category-zhCN: UI重构
 ## Category-zhTW: UI重構
-## RequiredDeps: ElvUI
-## OptionalDeps: Pretty-Wide-Quest-Log, ElvUI_EltreumUI, ElvUI_WindTools, WoWUnit, _DebugLog
+## RequiredDeps: ElvUI, Pretty-Wide-Quest-Log
+## OptionalDeps: ElvUI_EltreumUI, ElvUI_WindTools, WoWUnit, _DebugLog
 ## X-License: MIT
 ## IconTexture: Interface\QuestFrame\UI-QuestLog-BookIcon
 

@@ -22,7 +22,8 @@ close buttons. This plugin adds what it leaves:
   the map's panel get its shadow.
 
 With ElvUI's quest skin off, Pretty Wide Quest Log has a look of its own and the plugin leaves it
-alone. Eltruism and WindTools are optional; without Pretty Wide Quest Log the plugin does nothing.
+alone. Eltruism and WindTools are optional; Pretty Wide Quest Log is required, and without it the game
+does not load the plugin.
 
 ## Use
 
